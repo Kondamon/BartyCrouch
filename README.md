@@ -204,14 +204,32 @@ enum BartyCrouch {
 ```
 
 5. If you don't develop in English as the first localized language, you should update the `sourceLocale` of the `normalize` task.
-6. If you want to use the machine translation feature of BartyCrouch, add `translate` to the tasks list at the top and copy the following section into the configuration file with `secret` replaced by your [Microsoft Translator Text API Subscription Key](https://docs.microsoft.com/en-us/azure/cognitive-services/translator/translator-text-how-to-signup#authentication-key):
+6. If you want to use the machine translation feature of BartyCrouch, add `translate` to the tasks list at the top, copy the following section into the configuration file and [add your API key to the Keychain](#api-keys):
 
 ```toml
 [update.translate]
 paths = "."
 translator = "microsoftTranslator"
-secret = "<#Subscription Key#>"
 sourceLocale = "en"
+```
+
+### API keys
+
+BartyCrouch reads the API key from the macOS Keychain only. It refuses to run if the configuration file holds a key. Runs without the `translate` task need no key.
+
+| `translator` | Keychain service | Key |
+|---|---|---|
+| `deepL` | `DEEPL_AUTH_KEY` | [Authentication Key for DeepL API](https://www.deepl.com/pro-account/plan) |
+| `openAI` | `OPENAI_TRANSLATION_SECRET` | [OpenAI API key](https://platform.openai.com/api-keys) |
+| `microsoftTranslator` | `MICROSOFT_TRANSLATOR_SECRET` | [Microsoft Translator Text API Subscription Key](https://docs.microsoft.com/en-us/azure/cognitive-services/translator/translator-text-how-to-signup#authentication-key) |
+
+Add a key: run these lines, paste the key and press return. The key ends up neither in your shell history nor in a process list. Do not use the password prompt of `security` (a trailing `-w`), it cuts keys after 128 characters.
+
+```shell
+SERVICE="DEEPL_AUTH_KEY"
+read -rs API_KEY
+printf 'add-generic-password -U -a "%s" -s "%s" -T /usr/bin/security -w "%s"\n' "$USER" "$SERVICE" "$API_KEY" | security -i
+unset API_KEY
 ```
 
 ## Usage
@@ -294,8 +312,8 @@ tasks = ["interfaces", "code", "transform", "normalize"]
 
 - `paths`: The directory / directories to search for Strings files.
 - `subpathsToIgnore`: The subpaths to be ignored inside the directories found via the `paths` option.
-- `translator`: Specifies the translation API. Use `microsoftTranslator` or `deepL`.
-- `secret`: Your [Microsoft Translator Text API Subscription Key](https://docs.microsoft.com/en-us/azure/cognitive-services/translator/translator-text-how-to-signup#authentication-key) or [Authentication Key for DeepL API](https://www.deepl.com/pro-account/plan).
+- `translator`: Specifies the translation API. Use `microsoftTranslator`, `deepL` or `openAI`. The key comes from the [Keychain](#api-keys).
+- `context`: Optional description of your project, sent along to improve translations (`deepL` and `openAI` only).
 - `sourceLocale`: The source language to translate from.
 - `separateWithEmptyLine`: Set to `false` if you don't want to have empty lines between Strings entries. Defaults to `true.
 

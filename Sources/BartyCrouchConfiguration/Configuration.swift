@@ -19,8 +19,9 @@ public struct Configuration {
       return try Configuration.make(toml: try Toml(withString: ""))
     }
 
-    let toml: Toml = try Toml(contentsOfFile: configUrl.path)
-    return try Configuration.make(toml: toml)
+    let contents = try String(contentsOf: configUrl, encoding: .utf8)
+    try FileKeyGuard(contents: contents).check()
+    return try Configuration.make(toml: try Toml(withString: contents))
   }
 }
 

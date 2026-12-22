@@ -161,11 +161,13 @@ class DemoTests: XCTestCase {
     let translateOptions = TranslateOptions(
       paths: ["."],
       subpathsToIgnore: [],
-      secret: .microsoftTranslator(secret: microsoftSubscriptionKey),
+      translator: .microsoftTranslator,
+      context: "",
       sourceLocale: "en",
       separateWithEmptyLine: true
     )
-    TranslateTaskHandler(options: translateOptions).perform()
+    TranslateTaskHandler(options: translateOptions, secret: .microsoftTranslator(secret: microsoftSubscriptionKey))
+      .perform()
 
     let expectedMessages: [String] = [
       "Successfully translated 6 values in 2 files.",

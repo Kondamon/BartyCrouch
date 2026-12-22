@@ -12,7 +12,8 @@ public enum Translator: String {
 public struct TranslateOptions {
     public let paths: [String]
     public let subpathsToIgnore: [String]
-    public let secret: Secret
+    public let translator: Translator
+    public let context: String
     public let sourceLocale: String
     public let separateWithEmptyLine: Bool
 }
@@ -22,38 +23,22 @@ extension TranslateOptions: TomlCodable {
         let update: String = "update"
         let translate: String = "translate"
 
-        if let secretString: String = toml.string(update, translate, "secret") {
-            let translator = toml.string(update, translate, "translator") ?? "microsoftTranslator"
-            let paths = toml.filePaths(update, translate, singularKey: "path", pluralKey: "paths")
-            let subpathsToIgnore = toml.array(update, translate, "subpathsToIgnore") ?? Constants.defaultSubpathsToIgnore
-            let sourceLocale: String = toml.string(update, translate, "sourceLocale") ?? "en"
-            let separateWithEmptyLine = toml.bool(update, translate, "separateWithEmptyLine") ?? true
-            let secret: Secret
-            switch Translator(rawValue: translator) {
-            case .microsoftTranslator, .none:
-                secret = .microsoftTranslator(secret: secretString)
-
-            case .deepL:
-                let contextString: String = toml.string(update, translate, "context") ?? ""
-                secret = .deepL(secret: secretString, context: contextString)
-            case .openAI:
-                let contextString: String = toml.string(update, translate, "context") ?? ""
-                secret = .openAI(secret: secretString, context: contextString)
-            }
-
-            return TranslateOptions(
-                paths: paths,
-                subpathsToIgnore: subpathsToIgnore,
-                secret: secret,
-                sourceLocale: sourceLocale,
-                separateWithEmptyLine: separateWithEmptyLine
-            )
-        } else {
+        guard toml.hasTable(update, translate) else {
             throw MungoError(
                 source: .invalidUserInput,
-                message: "Incomplete [update.translate] options provided, ignoring them all."
+                message: "No [update.translate] options provided."
             )
         }
+
+        let translatorName: String = toml.string(update, translate, "translator") ?? ""
+        return TranslateOptions(
+            paths: toml.filePaths(update, translate, singularKey: "path", pluralKey: "paths"),
+            subpathsToIgnore: toml.array(update, translate, "subpathsToIgnore") ?? Constants.defaultSubpathsToIgnore,
+            translator: Translator(rawValue: translatorName) ?? .microsoftTranslator,
+            context: toml.string(update, translate, "context") ?? "",
+            sourceLocale: toml.string(update, translate, "sourceLocale") ?? "en",
+            separateWithEmptyLine: toml.bool(update, translate, "separateWithEmptyLine") ?? true
+        )
     }
 
     func tomlContents() -> String {
@@ -61,15 +46,8 @@ extension TranslateOptions: TomlCodable {
 
         lines.append("paths = \(paths)")
         lines.append("subpathsToIgnore = \(subpathsToIgnore)")
-        switch secret {
-        case let .deepL(secret, context):
-            lines.append(#"secret = "\#(secret)""#)
-            lines.append(#"context = "\#(context)""#)
-
-        case let .microsoftTranslator(secret):
-            lines.append(#"secret = "\#(secret)""#)
-        case let .openAI(secret, context):
-            lines.append(#"secret = "\#(secret)""#)
+        lines.append(#"translator = "\#(translator.rawValue)""#)
+        if translator != .microsoftTranslator {
             lines.append(#"context = "\#(context)""#)
         }
 

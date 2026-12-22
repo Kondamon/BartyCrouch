@@ -31,6 +31,13 @@ If needed, pluralize to `Tasks`, `PRs` or `Authors` and list multiple entries se
 ### Security
 - None.
 
+## [4.18.0] - 2026-12-22
+### Changed
+- The `translate` task reads its API key from the macOS Keychain (services `DEEPL_AUTH_KEY`, `OPENAI_TRANSLATION_SECRET`, `MICROSOFT_TRANSLATOR_SECRET`). See the README section "API keys".
+- An `[update.translate]` section is now enough to make `translate` a default task when `tasks` is not set. List your `tasks` to keep it off.
+### Removed
+- The `secret` option. A configuration file that still holds a key is refused.
+
 ## [4.15.0] - 2023-05-22
 ### Changed
 - Improved implementation of DeepL API client for more reliable escaping than the previous manual escaping logic.  

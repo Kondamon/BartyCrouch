@@ -24,6 +24,10 @@ extension ApiError: LocalizedError {
         case .responseDataConversionFailed(let type, let error):
             return "Failed to convert response data to type '\(type)'. Error: \(error.localizedDescription)"
 
+        case let .clientError(statusCode, _) where [401, 403].contains(statusCode):
+            // The API's own message can echo parts of the key, so it is never shown.
+            return "The API rejected the key. Status code: \(statusCode)."
+
         case .clientError(let statusCode, let clientError):
             if let clientError = clientError {
                 return "Client error. Status code: \(statusCode). Error details: \(clientError)"

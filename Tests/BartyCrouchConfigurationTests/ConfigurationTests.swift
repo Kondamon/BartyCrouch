@@ -1,5 +1,4 @@
 @testable import BartyCrouchConfiguration
-import BartyCrouchUtility
 import CustomDump
 import Toml
 import XCTest
@@ -89,7 +88,8 @@ class ConfigurationTests: XCTestCase {
         paths = ["Sources"]
         api = "bing"
         id = "bingId"
-        secret = "bingSecret"
+        translator = "deepL"
+        context = "Fake context"
         sourceLocale = "de"
 
         [lint]
@@ -133,7 +133,8 @@ class ConfigurationTests: XCTestCase {
       XCTAssertEqual(configuration.updateOptions.normalize.sortByKeys, false)
 
       XCTAssertEqual(configuration.updateOptions.translate!.paths, ["Sources"])
-      XCTAssertEqual(configuration.updateOptions.translate!.secret, Secret.microsoftTranslator(secret: "bingSecret"))
+      XCTAssertEqual(configuration.updateOptions.translate!.translator, .deepL)
+      XCTAssertEqual(configuration.updateOptions.translate!.context, "Fake context")
       XCTAssertEqual(configuration.updateOptions.translate!.sourceLocale, "de")
 
       XCTAssertEqual(configuration.lintOptions.paths, ["Sources"])
@@ -184,7 +185,7 @@ class ConfigurationTests: XCTestCase {
       [update.translate]
       paths = ["Sources"]
       subpathsToIgnore = [".git", "carthage", "pods", "build", ".build", "docs"]
-      secret = "bingSecret"
+      translator = "microsoftTranslator"
       sourceLocale = "de"
       separateWithEmptyLine = true
 

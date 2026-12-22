@@ -1,8 +1,10 @@
 import BartyCrouchConfiguration
+import BartyCrouchUtility
 import Foundation
 
 struct TranslateTaskHandler {
   let options: TranslateOptions
+  let secret: Secret
 }
 
 extension TranslateTaskHandler: TaskHandler {
@@ -17,7 +19,7 @@ extension TranslateTaskHandler: TaskHandler {
             subpathsToIgnore: options.subpathsToIgnore,
             override: false,
             verbose: GlobalOptions.verbose.value,
-            secret: options.secret,
+            secret: secret,
             locale: options.sourceLocale,
             separateWithEmptyLine: self.options.separateWithEmptyLine
           )
