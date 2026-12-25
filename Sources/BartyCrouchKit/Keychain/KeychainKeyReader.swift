@@ -3,11 +3,14 @@ import BartyCrouchUtility
 import Foundation
 
 /// The real `security` command line tool.
-private struct SecurityTool {
-  func run(arguments: [String]) -> String? {
+struct SecurityTool {
+  var executable: String = "/usr/bin/security"
+  var timeLimit: TimeInterval = 30
+
+  func run(arguments: [String]) throws -> String? {
     let process = Process()
     let outputPipe = Pipe()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/security")
+    process.executableURL = URL(fileURLWithPath: executable)
     process.arguments = arguments
     process.standardOutput = outputPipe
     process.standardError = FileHandle.nullDevice
@@ -23,7 +26,7 @@ private struct SecurityTool {
 /// Reads the API key of a translator from the login Keychain, the only way for a key into BartyCrouch.
 struct KeychainKeyReader {
   /// Runs `/usr/bin/security` with the given arguments, returns its output or `nil` if it failed.
-  var runSecurity: (_ arguments: [String]) -> String? = SecurityTool().run
+  var runSecurity: (_ arguments: [String]) throws -> String? = SecurityTool().run
 
   func secret(for options: TranslateOptions) throws -> Secret {
     let apiKey = try self.apiKey(service: options.translator.keychainService)
@@ -41,7 +44,7 @@ struct KeychainKeyReader {
   }
 
   private func apiKey(service: String) throws -> String {
-    let output = runSecurity(["find-generic-password", "-a", NSUserName(), "-s", service, "-w"])
+    let output = try runSecurity(["find-generic-password", "-a", NSUserName(), "-s", service, "-w"])
     let apiKey = output?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 
     guard !apiKey.isEmpty else {
