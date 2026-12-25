@@ -58,7 +58,7 @@ enum OutputFormatTarget {
 ///   - line: The line within the file this print statement refers to. Used for showing errors/warnings within Xcode if run as script phase.
 func print(_ message: String, level: PrintLevel, file: String? = nil, line: Int? = nil) {
   if TestHelper.shared.isStartedByUnitTests {
-    TestHelper.shared.printOutputs.append((message, level, file, line))
+    TestHelper.shared.printOutputs.append(TestHelper.PrintOutput(message: message, level: level, file: file, line: line))
     return
   }
 

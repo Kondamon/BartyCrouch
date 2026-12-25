@@ -3,7 +3,12 @@ import Foundation
 /// A helper class for Unit Testing only. Only put data in here when `isStartedByUnitTests` is set to true.
 /// Never read other data in framework than that property.
 final class TestHelper {
-  typealias PrintOutput = (message: String, level: PrintLevel, file: String?, line: Int?)
+  struct PrintOutput {
+    let message: String
+    let level: PrintLevel
+    let file: String?
+    let line: Int?
+  }
 
   static let shared = TestHelper()
 

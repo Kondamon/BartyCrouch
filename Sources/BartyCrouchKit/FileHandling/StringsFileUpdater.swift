@@ -14,6 +14,8 @@ import MungoHealer
 
 public class StringsFileUpdater {
     // MARK: - Sub Types
+    // A tuple on purpose: this file builds and destructures it positionally and has no active tests (see NOTE above).
+    // swiftlint:disable:next large_tuple
     typealias TranslationEntry = (key: String, value: String, comment: String?, line: Int)
     typealias Source = BartyCrouchTranslator.TranslationSource
     typealias LocaleInfo = (language: String, region: String?)

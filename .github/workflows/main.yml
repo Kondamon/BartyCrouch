@@ -55,7 +55,8 @@ jobs:
           echo '
           {
             "deepLApiKey": "${{ secrets.DEEP_L_API_KEY }}",
-            "microsoftSubscriptionKey": "${{ secrets.MICROSOFT_SUBSCRIPTION_KEY }}"
+            "microsoftSubscriptionKey": "${{ secrets.MICROSOFT_SUBSCRIPTION_KEY }}",
+            "openAIApiKey": "${{ secrets.OPENAI_API_KEY }}"
           }
           ' >> Tests/BartyCrouchTranslatorTests/Secrets/secrets.json
 
