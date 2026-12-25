@@ -3,7 +3,7 @@ import Foundation
 import MungoHealer
 import Toml
 
-public enum Translator: String {
+public enum Translator: String, CaseIterable {
     case microsoftTranslator
     case deepL
     case openAI
@@ -30,14 +30,29 @@ extension TranslateOptions: TomlCodable {
             )
         }
 
-        let translatorName: String = toml.string(update, translate, "translator") ?? ""
         return TranslateOptions(
             paths: toml.filePaths(update, translate, singularKey: "path", pluralKey: "paths"),
             subpathsToIgnore: toml.array(update, translate, "subpathsToIgnore") ?? Constants.defaultSubpathsToIgnore,
-            translator: Translator(rawValue: translatorName) ?? .microsoftTranslator,
+            translator: try translator(toml: toml),
             context: toml.string(update, translate, "context") ?? "",
             sourceLocale: toml.string(update, translate, "sourceLocale") ?? "en",
             separateWithEmptyLine: toml.bool(update, translate, "separateWithEmptyLine") ?? true
+        )
+    }
+
+    /// A missing or empty name means Microsoft Translator, any other unknown value stops the run.
+    private static func translator(toml: Toml) throws -> Translator {
+        let path: [String] = ["update", "translate", "translator"]
+        guard toml.hasKey(key: path) else { return .microsoftTranslator }
+
+        let name: String? = toml.string(path)
+        if name == "" { return .microsoftTranslator }
+        if let translator = name.flatMap(Translator.init(rawValue:)) { return translator }
+
+        let allowedNames = Translator.allCases.map { $0.rawValue }.joined(separator: ", ")
+        throw InputError(
+            "unknown translator \(toml.valueDescription(path) ?? "value") in [update.translate]. "
+                + "Allowed: \(allowedNames)."
         )
     }
 

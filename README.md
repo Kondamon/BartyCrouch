@@ -312,7 +312,7 @@ tasks = ["interfaces", "code", "transform", "normalize"]
 
 - `paths`: The directory / directories to search for Strings files.
 - `subpathsToIgnore`: The subpaths to be ignored inside the directories found via the `paths` option.
-- `translator`: Specifies the translation API. Use `microsoftTranslator`, `deepL` or `openAI`. The key comes from the [Keychain](#api-keys).
+- `translator`: Specifies the translation API. Use `microsoftTranslator` (default), `deepL` or `openAI`, any other name stops BartyCrouch. The key comes from the [Keychain](#api-keys).
 - `context`: Optional description of your project, sent along to improve translations (`deepL` and `openAI` only).
 - `sourceLocale`: The source language to translate from.
 - `separateWithEmptyLine`: Set to `false` if you don't want to have empty lines between Strings entries. Defaults to `true.

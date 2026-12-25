@@ -21,7 +21,8 @@ public struct UpdateOptions {
 
 extension UpdateOptions: TomlCodable {
   static func make(toml: Toml) throws -> UpdateOptions {
-    let translateOptions: TranslateOptions? = try? TranslateOptions.make(toml: toml)
+    let translateOptions: TranslateOptions? =
+      try toml.hasTable("update", "translate") ? TranslateOptions.make(toml: toml) : nil
     let defaultTasks: [String] =
       translateOptions != nil
       ? ["interfaces", "code", "transform", "translate", "normalize"]

@@ -31,6 +31,11 @@ If needed, pluralize to `Tasks`, `PRs` or `Authors` and list multiple entries se
 ### Security
 - None.
 
+## [4.18.1] - 2026-12-25
+### Fixed
+- The Keychain read stops after 30 seconds with "Keychain locked or not answering" instead of hanging an unattended run.
+- An unknown `translator` name stops every command that reads the configuration, `lint` included, instead of silently using Microsoft Translator. A missing name still means Microsoft Translator.
+
 ## [4.18.0] - 2026-12-22
 ### Changed
 - The `translate` task reads its API key from the macOS Keychain (services `DEEPL_AUTH_KEY`, `OPENAI_TRANSLATION_SECRET`, `MICROSOFT_TRANSLATOR_SECRET`). See the README section "API keys".
