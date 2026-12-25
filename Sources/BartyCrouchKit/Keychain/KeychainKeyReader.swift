@@ -1,12 +1,13 @@
 import BartyCrouchConfiguration
 import BartyCrouchUtility
 import Foundation
+import HandySwift
 
 /// The real `security` command line tool.
 struct SecurityTool {
   var executable: String = "/usr/bin/security"
   /// How long the tool may take. A locked Keychain can wait for a password that nobody types.
-  var timeLimit: TimeInterval = 30
+  var timeLimit: TimeInterval = .seconds(30)
 
   /// Returns the output of the tool or `nil` if it failed, throws if it did not answer in time.
   func run(arguments: [String]) throws -> String? {

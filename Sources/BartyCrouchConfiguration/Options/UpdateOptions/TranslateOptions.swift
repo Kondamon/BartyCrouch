@@ -46,7 +46,7 @@ extension TranslateOptions: TomlCodable {
         guard toml.hasKey(key: path) else { return .microsoftTranslator }
 
         let name: String? = toml.string(path)
-        if name == "" { return .microsoftTranslator }
+        if name?.isEmpty == true { return .microsoftTranslator }
         if let translator = name.flatMap(Translator.init(rawValue:)) { return translator }
 
         let allowedNames = Translator.allCases.map { $0.rawValue }.joined(separator: ", ")
