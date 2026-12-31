@@ -68,7 +68,7 @@ extension DeepLApi: Endpoint {
         case .translate(let texts, let sourceLanguage, let targetLanguage, let context, _):
 
             let textItems = texts.map { URLQueryItem(name: "text", value: $0) }
-            let targetLangItem = URLQueryItem(name: "target_lang", value: targetLanguage.deepLParameterValue)
+            let targetLangItem = URLQueryItem(name: "target_lang", value: targetLanguage.deepLTargetValue)
             let sourceLangItem = URLQueryItem(name: "source_lang", value: sourceLanguage.deepLParameterValue)
             let formalityItem = URLQueryItem(name: "formality", value: "prefer_less")
             let tagHandlingItem = URLQueryItem(name: "tag_handling", value: "xml")
@@ -122,6 +122,12 @@ extension DeepLApi: Endpoint {
 }
 
 private extension Language {
+    /// Regional variants such as `PT-BR` are valid as target only, `source_lang` takes the root code.
+    /// DeepL reads a plain `PT` target as European Portuguese.
+    var deepLTargetValue: String {
+        self == .portugueseBrazil ? "PT-BR" : deepLParameterValue
+    }
+
     var deepLParameterValue: String {
         switch self {
         case .chineseSimplified:
