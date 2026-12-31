@@ -31,6 +31,10 @@ If needed, pluralize to `Tasks`, `PRs` or `Authors` and list multiple entries se
 ### Security
 - None.
 
+## [4.18.2] - 2026-12-31
+### Fixed
+- New Brazilian Portuguese texts no longer come back in European Portuguese: DeepL now gets `PT-BR` as the target.
+
 ## [4.18.1] - 2026-12-25
 ### Fixed
 - The Keychain read stops after 30 seconds with "Keychain locked or not answering" instead of hanging an unattended run.
